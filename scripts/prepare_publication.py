@@ -12,7 +12,7 @@ MIN_CUSTOMERS = 10
 START = date(2025, 1, 1)
 END = date(2026, 11, 30)
 
-PUBLISHED = OUTPUT / "published"
+CANDIDATES = OUTPUT / "candidates"
 VALIDATION = OUTPUT / "validation"
 
 
@@ -65,27 +65,15 @@ print("Preparing ShopFast publication")
 
 customers = {r["customer_id"].strip(): r for r in read_csv("customers.csv")}
 
-# products
+# Products are only used to map product IDs to normalized categories.
 products = {}
-product_rows = []
 for r in read_csv("products.csv"):
     pid = r["product_id"].strip()
     cat = (r["category"] or "").strip().title()
     products[pid] = cat
-    product_rows.append({
-        "product_id": pid,
-        "product_name": r["product_name"],
-        "category": cat,
-        "unit_price_eur": r["unit_price_eur"],
-        "is_active": r["is_active"].strip().upper(),
-    })
-write_csv(PUBLISHED, "products.csv",
-          ["product_id", "product_name", "category", "unit_price_eur", "is_active"],
-          product_rows)
 
 # delivered orders inside the window, amount > 0
 orders = {}
-order_rows = []
 for r in read_csv("orders.csv"):
     oid = r["order_id"].strip()
     if oid in orders:
@@ -103,64 +91,18 @@ for r in read_csv("orders.csv"):
         "country": country,
         "person": person_key(r["customer_id"].strip(), customers),
     }
-    order_rows.append({
-        "order_id": oid,
-        "order_date": d.isoformat(),
-        "status": "delivered",
-        "channel": r["channel"],
-        "shipping_country": country,
-        "total_amount_eur": str(amount),
-    })
-write_csv(PUBLISHED, "orders.csv",
-          ["order_id", "order_date", "status", "channel", "shipping_country", "total_amount_eur"],
-          order_rows)
 
-# order items tied to a kept order
-item_rows = []
-seen = set()
-for r in read_csv("order_items.csv"):
-    iid = r["order_item_id"].strip()
-    if iid in seen:
-        continue
-    seen.add(iid)
-    if r["order_id"].strip() in orders:
-        item_rows.append({
-            "order_item_id": iid,
-            "order_id": r["order_id"].strip(),
-            "product_id": r["product_id"],
-            "quantity": r["quantity"],
-            "unit_price_eur": r["unit_price_eur"],
-        })
-write_csv(PUBLISHED, "order_items.csv",
-          ["order_item_id", "order_id", "product_id", "quantity", "unit_price_eur"],
-          item_rows)
-
-# captured EUR payments
-payment_rows = []
-seen = set()
-for r in read_csv("payments.csv"):
-    pid = r["payment_id"].strip()
-    if pid in seen:
-        continue
-    seen.add(pid)
-    amount = read_amount(r["amount"])
-    if (r["status"].strip().lower() == "captured"
-            and r["currency"].strip().upper() == "EUR"
-            and amount is not None):
-        payment_rows.append({
-            "payment_id": pid,
-            "order_id": r["order_id"],
-            "payment_date": r["payment_date"],
-            "amount": str(amount),
-            "currency": "EUR",
-            "status": "captured",
-        })
-write_csv(PUBLISHED, "payments.csv",
-          ["payment_id", "order_id", "payment_date", "amount", "currency", "status"],
-          payment_rows)
-
-# monthly aggregation
-groups = defaultdict(lambda: {"orders": set(), "people": set(), "sales": Decimal("0")})
+# Aggregate sales at each report's full set of dimensions.
+reports = {
+    "monthly_sales_reporting": (("month", "country", "category"), ["month", "shipping_country", "product_category"]),
+    "country_sales_report": (("country",), ["shipping_country"]),
+    "product_sales_report": (("category",), ["product_category"]),
+    "product_sales_per_country": (("country", "category"), ["shipping_country", "product_category"]),
+}
+groups = {
+    name: defaultdict(lambda: {"orders": set(), "people": set(), "sales": Decimal("0")})
+    for name in reports
+}
 for r in read_csv("order_items.csv"):
     oid = r["order_id"].strip()
     if oid not in orders:
@@ -175,40 +117,81 @@ for r in read_csv("order_items.csv"):
         continue
 
     o = orders[oid]
-    g = groups[(o["month"], o["country"], cat)]
-    g["orders"].add(oid)
-    g["people"].add(o["person"])
-    g["sales"] += qty * price
+    values = {"month": o["month"], "country": o["country"], "category": cat}
+    for name, (dimensions, _) in reports.items():
+        key = tuple(values[dimension] for dimension in dimensions)
+        group = groups[name][key]
+        group["orders"].add(oid)
+        group["people"].add(o["person"])
+        group["sales"] += qty * price
 
-# mask small groups
-publication, suppressed = [], []
-for (month, country, cat), g in sorted(groups.items()):
-    n = len(g["people"])
-    if n < MIN_CUSTOMERS:
-        suppressed.append({
-            "month": month,
-            "shipping_country": country,
-            "category": cat,
-            "distinct_customer_count": n,
+# Suppress groups below k and write aggregate candidates for reviewer approval.
+monthly_candidate = []
+suppressed_monthly = []
+suppressed_counts = []
+for name, (dimensions, output_dimensions) in reports.items():
+    rows = []
+    for key, group in sorted(groups[name].items()):
+        customer_count = len(group["people"])
+        values = dict(zip(output_dimensions, key))
+        if name == "monthly_sales_reporting":
+            month, country, category = key
+            monthly_candidate.append({
+                "month": month,
+                "shipping_country": country,
+                "category": category,
+                "order_count": len(group["orders"]),
+                "distinct_customer_count": customer_count,
+                "sales_amount_eur": str(group["sales"].quantize(Decimal("0.01"))),
+            })
+        if customer_count < MIN_CUSTOMERS:
+            suppressed_counts.append({
+                "report": name,
+                "distinct_customer_count": customer_count,
+            })
+            if name == "monthly_sales_reporting":
+                suppressed_monthly.append({
+                    "month": month,
+                    "shipping_country": country,
+                    "category": category,
+                    "distinct_customer_count": customer_count,
+                })
+            continue
+
+        values.update({
+            "order_count": len(group["orders"]),
+            "sales_amount_eur": str(group["sales"].quantize(Decimal("0.01"))),
         })
-        continue
-    publication.append({
-        "month": month,
-        "shipping_country": country,
-        "category": cat,
-        "order_count": len(g["orders"]),
-        "distinct_customer_count": n,
-        "sales_amount_eur": str(g["sales"].quantize(Decimal("0.01"))),
-    })
+        rows.append(values)
 
-write_csv(PUBLISHED, "monthly_sales_reporting.csv",
+    columns = output_dimensions + ["order_count", "sales_amount_eur"]
+    write_csv(CANDIDATES, name + ".csv", columns, rows)
+
+# Remove old exports produced by earlier versions of this script.
+for name in (
+    "orders.csv",
+    "order_items.csv",
+    "products.csv",
+    "payments.csv",
+    "monthly_sales_reporting.csv",
+):
+    old_export = OUTPUT / "published" / name
+    if old_export.exists():
+        old_export.unlink()
+
+# Bradly's checker expects the monthly candidate to include the internal k count.
+write_csv(SOURCE, "monthly_sales_reporting_candidate.csv",
           ["month", "shipping_country", "category", "order_count",
            "distinct_customer_count", "sales_amount_eur"],
-          publication)
-
+          monthly_candidate)
 write_csv(VALIDATION, "suppressed_groups.csv",
           ["month", "shipping_country", "category", "distinct_customer_count"],
-          suppressed)
+          suppressed_monthly)
+write_csv(VALIDATION, "suppression_summary.csv",
+          ["report", "distinct_customer_count"],
+          suppressed_counts)
 
-print(len(publication), "published groups")
-print(len(suppressed), "suppressed groups")
+print("Created", len(reports), "aggregate reports")
+print("Monthly groups checked:", len(monthly_candidate))
+print("Monthly groups suppressed:", len(suppressed_monthly))
+print("Cross-report differencing review is still required before publication.")
