@@ -9,7 +9,7 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 
 | Column | Type | Description | Notes / Rules |
 |---|---|---|---|
-| `order_id` | integer / string | Unique identifier of the order | Join key to `order_items.order_id` and `payments.order_id` |
+| `order_id` | integer | Unique identifier of the order | Join key to `order_items.order_id` and `payments.order_id` |
 | `order_date` | date (`YYYY-MM-DD`) | Date when the order was placed | |
 | `status` | string | Order lifecycle status | Restricted to `delivered` in published data |
 | `channel` | string | Sales channel (`mobile_app`, `web`, `marketplace`, etc.) | |
@@ -23,8 +23,8 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 | Column | Type | Description | Notes / Rules |
 |---|---|---|---|
 | `order_item_id` | integer | Unique identifier of the order line | |
-| `order_id` | integer / string | Referenced order identifier | Should match published `orders.order_id` |
-| `product_id` | integer / string | Referenced product identifier | Links to `products.product_id` |
+| `order_id` | integer | Referenced order identifier | Links to `orders.order_id` |
+| `product_id` | integer | Referenced product identifier | Links to `products.product_id` |
 | `quantity` | integer | Number of units ordered on this line | |
 | `unit_price_eur` | decimal (EUR) | Unit price on the order line in euros | |
 
@@ -34,11 +34,11 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 
 | Column | Type | Description | Notes / Rules |
 |---|---|---|---|
-| `product_id` | integer / string | Unique product identifier | Join key to `order_items.product_id` |
+| `product_id` | integer | Unique product identifier | Join key to `order_items.product_id` |
 | `product_name` | string | Display name of the product | |
 | `category` | string | Product category | Normalize case and trailing spaces (e.g., `Electronics`) |
 | `unit_price_eur` | decimal (EUR) | Catalogue unit price in euros | Handle or flag missing/null values |
-| `is_active` | string (`Y` / `N`) | Whether the product is active in the catalogue | Clarify whether inactive (`N`) products stay published |
+| `is_active` | string (`Y` / `N`) | Whether the product is active in the catalogue | Both `Y` and `N` values are kept |
 
 ## `payments`
 
@@ -47,10 +47,10 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 
 | Column | Type | Description | Notes / Rules |
 |---|---|---|---|
-| `payment_id` | integer / string | Unique payment identifier | |
-| `order_id` | integer / string | Referenced order identifier | Links to `orders.order_id` |
+| `payment_id` | integer | Unique payment identifier | |
+| `order_id` | integer | Referenced order identifier | Links to `orders.order_id` |
 | `payment_date` | date (`YYYY-MM-DD`) | Date of payment processing | |
 | `amount` | decimal (EUR) | Payment amount | |
 | `currency` | string | Payment currency code | `EUR` |
-| `card_last4` | string | Last 4 digits of payment card (when applicable) | Empty for non-card payments; verify privacy rule |
+| `card_last4` | string | Last 4 digits of the payment card | Empty when not applicable; check whether to keep or drop for privacy |
 | `status` | string | Payment status | Restricted to `captured` in published data |

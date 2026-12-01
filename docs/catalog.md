@@ -10,8 +10,8 @@ Only the **4 tables authorized by Thomas** are included in this catalog:
 |---|---|---|---|---|
 | `orders` | `orders.csv` | `status = delivered` only (`cancelled`, `pending`, `shipped` excluded) | `customer_id` | Verify consistency with `order_items` and `payments` |
 | `order_items` | `order_items.csv` | Order lines aligned with published orders | None | Check `order_id` referential integrity and line totals |
-| `products` | `products.csv` | Product catalogue records | `sku`, `supplier` | Normalize `category` casing/whitespace; check missing `unit_price_eur` and `is_active = N` |
-| `payments` | `payments.csv` | `status = captured` only (`refunded` excluded) | `method` | Review `card_last4` handling before sharing |
+| `products` | `products.csv` | Full product catalogue (`is_active` `Y` and `N` kept) | `sku`, `supplier` | Normalize `category` casing/whitespace; check missing `unit_price_eur` |
+| `payments` | `payments.csv` | `status = captured` only (`refunded` excluded) | `method` | Review `card_last4` (last 4 card digits) before sharing |
 
 ## Governance & Ownership
 
