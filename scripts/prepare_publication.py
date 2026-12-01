@@ -1,6 +1,6 @@
 import csv
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
@@ -72,11 +72,14 @@ for r in read_csv("products.csv"):
     cat = (r["category"] or "").strip().title()
     products[pid] = cat
 
-# delivered orders inside the window, amount > 0
+# Eligible delivered orders inside the window, with unique IDs and known customers.
 orders = {}
-for r in read_csv("orders.csv"):
+source_orders = read_csv("orders.csv")
+order_id_counts = Counter((r.get("order_id") or "").strip() for r in source_orders)
+for r in source_orders:
     oid = r["order_id"].strip()
-    if oid in orders:
+    customer_id = (r.get("customer_id") or "").strip()
+    if not oid or order_id_counts[oid] != 1 or not customer_id or customer_id not in customers:
         continue
     d = read_date(r["order_date"])
     amount = read_amount(r["total_amount_eur"])
@@ -89,7 +92,7 @@ for r in read_csv("orders.csv"):
     orders[oid] = {
         "month": d.strftime("%Y-%m"),
         "country": country,
-        "person": person_key(r["customer_id"].strip(), customers),
+        "person": person_key(customer_id, customers),
     }
 
 # Aggregate sales at each report's full set of dimensions.

@@ -1,1 +1,5 @@
+# CLI and library for validating the Frictionless Data Package.
 frictionless>=5,<6
+
+# HTTP client used to upload CSV resources to data.gouv.fr.
+requests>=2.31,<3
