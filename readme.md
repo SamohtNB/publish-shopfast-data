@@ -30,7 +30,7 @@ This repository contains published datasets for **ShopFast** (synthetic/fictiona
 - **Reporting period:** monthly (`YYYY-MM`).
 - **Candidate dimensions:** `month`, `shipping_country`, and normalized `category`.
 - **Candidate measures:** `order_count` (based on `delivered` orders), `distinct_customer_count` (computed upstream before dropping `customer_id`), and `sales_amount_eur`.
-- **Governance:** subject to data-quality review, agreed metric definitions (`delivered order`, `cancellations`, `refunds`, `sales amount`), and the minimum-group rule.
+- **Governance:** subject to data-quality review and agreed metric definitions (`delivered order`, `cancellations`, `refunds`, `sales amount`).
 
 ---
 
@@ -38,7 +38,7 @@ This repository contains published datasets for **ShopFast** (synthetic/fictiona
 
 - [Data Catalog](docs/catalog.md) — Scope, dimensions/measures, and governance summary for all published datasets.
 - [Data Dictionary](docs/dictionary.md) — Column names, types (`integer` IDs), filters, and dropped fields.
-- [Business Glossary](docs/glossary.md) — Agreed definitions for `delivered order`, `cancellations`, `refunds`, `sales amount`, and `minimum-group rule`.
+- [Business Glossary](docs/glossary.md) — Agreed definitions for `delivered order`, `cancellations`, `refunds`, and `sales amount`.
 - [Governance & Cleaning Documentation](docs/docs.md) — Quality checks, privacy rules, upstream aggregation logic, and update workflow.
 
 ---

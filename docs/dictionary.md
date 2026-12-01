@@ -57,7 +57,6 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 ## `monthly_sales_reporting` *(Proposed Aggregated Table)*
 
 * **Reporting period / grain:** Monthly (`month` × `shipping_country` × normalized `category`)
-* **Privacy rule:** Subject to the minimum-group rule (suppress or group segments below the minimum threshold).
 
 | Column | Type | Description | Notes / Rules |
 |---|---|---|---|

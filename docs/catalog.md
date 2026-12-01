@@ -12,7 +12,7 @@ Only the **4 tables authorized by Thomas** and the derived **monthly reporting t
 | `order_items` | `order_items.csv` | Order lines aligned with published `delivered` orders | None | Check `order_id` referential integrity and line totals |
 | `products` | `products.csv` | Full product catalogue (`is_active` `Y` and `N` kept) | `sku`, `supplier` | Normalize `category` casing/whitespace; check missing `unit_price_eur` |
 | `payments` | `payments.csv` | `status = captured` only (`refunded` excluded) | `method`, `card_last4` | Payment method and last 4 card digits dropped for privacy |
-| `monthly_sales_reporting` | Derived from `orders`, `order_items`, `products`, `payments` | Monthly aggregated reporting (`month`, `shipping_country`, normalized `category`) | No individual IDs (`customer_id` aggregated upstream) | Subject to data-quality review, agreed definitions, and minimum-group rule |
+| `monthly_sales_reporting` | Derived from `orders`, `order_items`, `products`, `payments` | Monthly aggregated reporting (`month`, `shipping_country`, normalized `category`) | No individual IDs (`customer_id` aggregated upstream) | Subject to data-quality review and agreed metric definitions |
 
 ## Governance & Ownership
 
