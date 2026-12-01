@@ -1,0 +1,32 @@
+{
+  "reviewer": "Bradly Brun Abeng — Quality & Privacy",
+  "review_date": "2026-12-01",
+  "repository_snapshot": "publish-shopfast-data.zip, inspected 2026-12-01",
+  "threshold_k": 10,
+  "expected_aggregate_columns": ["month", "shipping_country", "category", "order_count", "distinct_customer_count", "sales_amount_eur"],
+  "repository_findings": {
+    "published_aggregate_present": false,
+    "aggregation_or_export_pipeline_present": false,
+    "frictionless_package_descriptor_present": false,
+    "privacy_or_validation_report_present": false,
+    "source_csvs_present": true,
+    "release_decision": "proposed / conditional, not approved"
+  },
+  "k_anonymity_check": {
+    "status": "BLOCKED_NOT_RUN",
+    "groups_tested": null,
+    "groups_suppressed": null,
+    "minimum_published_distinct_customers": null,
+    "reason": "No candidate or published monthly aggregate exists in the repository snapshot. Raw source tables are not release outputs and were not substituted."
+  },
+  "frictionless_validation": {
+    "status": "BLOCKED_NOT_RUN",
+    "reason": "No datapackage.json, schema, or published resource is present; Frictionless CLI/package is unavailable in this sandbox."
+  },
+  "note": "Inspection evidence only, not a pass. Run scripts/quality_privacy.py on an agreed custodian-produced private aggregate after output exists. The script suppresses cells with reported distinct_customer_count below 10 and rejects columns outside its aggregate allowlist.",
+  "limitations": [
+    "The tool cannot prove supplied counts represent distinct natural persons.",
+    "k=10 is not a guarantee of anonymity; assess linkage and differencing for the release as a whole.",
+    "Publication remains blocked pending quality validation, publication-rights confirmation, and recorded owner approval."
+  ]
+}
