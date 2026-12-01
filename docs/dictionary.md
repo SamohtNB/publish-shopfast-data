@@ -43,7 +43,7 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 ## `payments`
 
 * **Filter applied:** `status = captured` (excludes `refunded` and non-captured statuses)
-* **Dropped column:** `method`
+* **Dropped columns:** `method`, `card_last4`
 
 | Column | Type | Description | Notes / Rules |
 |---|---|---|---|
@@ -52,5 +52,4 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 | `payment_date` | date (`YYYY-MM-DD`) | Date of payment processing | |
 | `amount` | decimal (EUR) | Payment amount | |
 | `currency` | string | Payment currency code | `EUR` |
-| `card_last4` | string | Last 4 digits of the payment card | Empty when not applicable; check whether to keep or drop for privacy |
 | `status` | string | Payment status | Restricted to `captured` in published data |
