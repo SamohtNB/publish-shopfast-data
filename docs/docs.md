@@ -1,33 +1,33 @@
-# ShopFast — Governance & Cleaning Documentation
+# ShopFast — Publication & Methodology Documentation
 
-Technical notes explaining how the published datasets and monthly reporting table in `publish-shopfast-data` are prepared from the 4 authorized tables (`orders`, `order_items`, `products`, `payments`).
+## 1. Purpose & Scope
+This document explains how ShopFast's open-data sales statistics (`monthly_sales_reporting`) are produced, validated, and licensed for reuse on `data.gouv.fr`.
 
-## 1. Filtering & Column Rules (Base Tables)
+- **Reporting Window:** `2025-01-01` through `2026-11-30` (monthly aggregation).
+- **Intended Reusers:** Researchers, journalists, public bodies, and analysts studying macro sales trends.
+- **Granularity:** Aggregated groups by `month`, `shipping_country`, and normalized `product_category` (no row-level transaction or customer records).
 
-* **`orders`:** Filter to `status = delivered` (excluding `cancelled`, `pending`, `shipped`) and drop `customer_id`.
-* **`order_items`:** Keep all columns (`order_item_id`, `order_id`, `product_id`, `quantity`, `unit_price_eur`) aligned with `delivered` orders.
-* **`products`:** Drop `sku` and `supplier`; keep `is_active` values (`Y` and `N`).
-* **`payments`:** Filter to `status = captured` (excluding `refunded`) and drop `method` and `card_last4`.
+## 2. Authoritative Sources & Calculation Rules
+Metrics are computed strictly from approved internal tables:
+1. **Orders (`orders`):** Only complete, valid orders within `2025-01-01`..`2026-11-30` are retained. Duplicate `order_id` records, missing/invalid dates, and dates in `2027` are excluded and logged. Under the current baseline rule, only `status = delivered` orders count as eligible orders (`cancelled`, `pending`, and `shipped` are excluded).
+2. **Order Lines & Products (`order_items`, `products`):** Line items are joined to eligible orders after checking referential integrity (`order_id`, `product_id`) and valid prices/quantities. Product categories are normalized (whitespace trimmed, consistent casing).
+3. **Payments (`payments`):** Used solely for upstream reconciliation (verifying captured payment amounts against order totals and identifying refunded orders) once unit consistency is confirmed. Payment details are never exported.
+4. **Customer Deduplication:** `distinct_customer_count` counts unique individuals per group rather than raw order count or unverified duplicate accounts.
 
-## 2. Monthly Reporting Table (`monthly_sales_reporting`)
+*(Note: Any adjustments to eligible-order status or refund deduction rules agreed by the Data Owner before final release must be reflected here and in `dictionary.md`.)*
 
-* **Period & Dimensions:** Monthly grain (`YYYY-MM`), grouped by `month`, `shipping_country`, and normalized `category`.
-* **Measures:**
-  * `order_count`: distinct count of `delivered` orders.
-  * `distinct_customer_count`: distinct count of customers (`COUNT(DISTINCT customer_id)`), **computed upstream from raw `orders` before `customer_id` is dropped** from the published `orders` table.
-  * `sales_amount_eur`: total EUR sales for `delivered` orders (excluding cancellations and refunds).
-* **Pre-publication Governance Gate:**
-  * Reconcile `orders.total_amount_eur` against `SUM(order_items.quantity * order_items.unit_price_eur)` and `payments.amount` during data-quality review.
+## 3. Privacy, Anonymization & Residual Risk Controls
+- **No Row-Level Data:** Customer, order, payment, ticket, and marketing campaign records are excluded.
+- **Minimum Group Size ($k \ge 10$):** Every published row represents at least **10 distinct customers**. Groups with fewer than 10 distinct customers are suppressed before export.
+- **Inference & Differencing Protection:** Published totals and breakdowns are checked so suppressed small cells cannot be reconstructed by subtraction or cross-dimension differencing (complementary suppression or dimension removal is applied if needed).
+- **Limitations for Reusers:** Because groups with `< 10` distinct customers are omitted, summing published rows may underestimate true company-wide totals in low-volume countries or categories.
 
-## 3. Data Quality & Privacy Checks
+## 4. Quality & Schema Validation
+Before publication, the exported CSV must pass:
+1. **Schema Validation:** `frictionless validate <export.csv> --schema schema.json` passes with zero errors.
+2. **Privacy & Quality Report:** Verification that `distinct_customer_count >= 10` on every row, zero prohibited fields are present, and all data-quality exclusions are documented.
 
-* **Category standardization (`products.category`):** Trim whitespace and standardize casing (for example, merging `"Electronics"`, `"Electronics "`, and `"electronics"` into `"Electronics"`).
-* **Missing values:** Check `unit_price_eur` in `products` (for example, missing price rows) before aggregating by `category`.
-* **Privacy minimization:** `customer_id` (`orders`) and `method` / `card_last4` (`payments`) are dropped prior to publication; `distinct_customer_count` is published only as an aggregate.
-* **Referential consistency:** Verify that `order_id` values across `orders`, `order_items`, and `payments` match cleanly after applying `status = delivered` and `status = captured` filters.
-
-## 4. Workflow to Update
-
-1. Update the cleaned files or transformation/aggregation script for `orders`, `order_items`, `products`, `payments`, and `monthly_sales_reporting`.
-2. Update `docs/dictionary.md`, `docs/catalog.md`, `docs/glossary.md`, and `README.md` if any rule or output path changes.
-3. Commit and push your changes via GitHub Desktop.
+## 5. Licence & Attribution
+- **Licence:** Proposed under **Licence Ouverte / Open Licence 2.0 (Etalab)** (`https://www.etalab.gouv.fr/licence-ouverte-open-licence/`), permitting commercial and non-commercial reuse subject to attribution.
+- **Attribution Requirement:** Reusers must credit **ShopFast** as the source, cite the dataset title and period (`2025-01-01` to `2026-11-30`), and link to the Licence Ouverte 2.0 text.
+- **Release Gate:** Publication remains `Proposed` until Data Owner/CDO/CFO approvals, publication rights checks, and final privacy sign-off are recorded.

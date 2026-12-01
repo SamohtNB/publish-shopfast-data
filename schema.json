@@ -1,0 +1,59 @@
+{
+  "$schema": "https://frictionlessdata.io/schemas/table-schema.json",
+  "name": "shopfast-monthly-sales-statistics",
+  "title": "ShopFast Monthly Sales Statistics",
+  "description": "Aggregated monthly sales statistics for ShopFast from 2025-01-01 to 2026-11-30. Published groups contain at least 10 distinct customers and exclude row-level records, personal data, and prohibited tables.",
+  "fields": [
+    {
+      "name": "month",
+      "type": "string",
+      "format": "fmt:^\\d{4}-\\d{2}$",
+      "description": "Reporting month in YYYY-MM format within the 2025-01 to 2026-11 window.",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "shipping_country",
+      "type": "string",
+      "description": "Normalized shipping country of eligible orders in the group.",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "product_category",
+      "type": "string",
+      "description": "Normalized product category of sold items in the group.",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "order_count",
+      "type": "integer",
+      "description": "Number of eligible orders contributing to the group.",
+      "constraints": {
+        "required": true,
+        "minimum": 1
+      }
+    },
+    {
+      "name": "distinct_customer_count",
+      "type": "integer",
+      "description": "Deduplicated count of distinct customers in the group; minimum 10 required for publication.",
+      "constraints": {
+        "required": true,
+        "minimum": 10
+      }
+    },
+    {
+      "name": "sales_amount_eur",
+      "type": "number",
+      "description": "Aggregated sales amount in EUR for the group according to documented business rules.",
+      "constraints": {
+        "required": true
+      }
+    }
+  ]
+}
