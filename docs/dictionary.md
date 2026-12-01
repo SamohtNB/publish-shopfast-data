@@ -1,10 +1,10 @@
 # ShopFast — Data Dictionary
 
-Column-level reference for the **4 published tables** (`orders`, `order_items`, `products`, `payments`).
+Column-level reference for the **4 published tables** (`orders`, `order_items`, `products`, `payments`) and the **monthly reporting table** (`monthly_sales_reporting`).
 
 ## `orders`
 
-* **Filter applied:** `status = delivered` (excludes `cancelled`, `pending`, `shipped`, etc.)
+* **Filter applied:** `status = delivered` (excludes `cancelled`, `pending`, `shipped`)
 * **Dropped column:** `customer_id`
 
 | Column | Type | Description | Notes / Rules |
@@ -18,7 +18,7 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 
 ## `order_items`
 
-* **Scope:** Line items associated with published orders.
+* **Scope:** Line items associated with published `delivered` orders.
 
 | Column | Type | Description | Notes / Rules |
 |---|---|---|---|
@@ -53,3 +53,17 @@ Column-level reference for the **4 published tables** (`orders`, `order_items`, 
 | `amount` | decimal (EUR) | Payment amount | |
 | `currency` | string | Payment currency code | `EUR` |
 | `status` | string | Payment status | Restricted to `captured` in published data |
+
+## `monthly_sales_reporting` *(Proposed Aggregated Table)*
+
+* **Reporting period / grain:** Monthly (`month` × `shipping_country` × normalized `category`)
+* **Privacy rule:** Subject to the minimum-group rule (suppress or group segments below the minimum threshold).
+
+| Column | Type | Description | Notes / Rules |
+|---|---|---|---|
+| `month` | string / date (`YYYY-MM`) | Reporting month derived from `orders.order_date` | Candidate dimension |
+| `shipping_country` | string | Destination country code (`FR`, `BE`, `ES`, `DE`, etc.) | Candidate dimension |
+| `category` | string | Normalized product category (e.g., `Electronics`) | Candidate dimension (trimmed and case-standardized) |
+| `order_count` | integer | Count of distinct `delivered` orders | Candidate measure |
+| `distinct_customer_count` | integer | Count of unique customers | Candidate measure; computed upstream before dropping `customer_id` from `orders` |
+| `sales_amount_eur` | decimal (EUR) | Total sales amount in euros for `delivered` orders | Candidate measure; calculation rule documented in `glossary.md` |
