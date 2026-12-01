@@ -2,27 +2,27 @@ members:
   - name: "Thomas Masselles"
     role: "data_owner"
     responsibilities:
-      - "Décider du périmètre de publication"
-      - "Approuver la publication finale"
+      - "Define the publication scope"
+      - "Approve the final publication"
     can_approve_publication: true
 
   - name: "Stephane Ho"
     role: "data_steward"
     responsibilities:
-      - "Définir le schéma et les métadonnées"
-      - "Documenter les règles de réutilisation"
+      - "Define the schema and metadata"
+      - "Document the reuse terms"
     can_approve_publication: false
 
   - name: "Justine Roecker"
     role: "data_custodian"
     responsibilities:
-      - "Préparer l’export reproductible"
-      - "Conserver les versions et les journaux d’exécution"
+      - "Prepare the reproducible export"
+      - "Maintain versions and execution logs"
     can_approve_publication: false
 
   - name: "Bradly Brun Abeng"
     role: "quality_privacy_reviewer"
     responsibilities:
-      - "Vérifier le seuil k >= 10 et les suppressions"
-      - "Produire le rapport de validation"
+      - "Verify the k >= 10 threshold and suppression rules"
+      - "Produce the validation report"
     can_approve_publication: false
