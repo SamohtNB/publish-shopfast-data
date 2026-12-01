@@ -8,11 +8,11 @@ Aggregated monthly sales statistics for **ShopFast** covering **2025-01-01 throu
 
 ## 1. Overview & Purpose
 
-- **Publisher / Source:** ShopFast (synthetic project dataset in `publish-shopfast-data`)
+- **Publisher / Source:** ShopFast (`publish-shopfast-data`)
 - **Temporal Coverage:** `2025-01-01` to `2026-11-30` (monthly reporting, `YYYY-MM`)
 - **Granularity:** Aggregated by `month`, `shipping_country`, and normalized `product_category`
 - **Intended Reuse:** Analysis of macro sales trends, seasonal patterns, and category/country performance by researchers, journalists, public bodies, and analysts.
-- **Publication Status:** `Proposed` (release conditional on recorded Owner/CDO/CFO approval, rights confirmation, Frictionless schema validation, and privacy sign-off).
+- **Publication Status:** `Proposed` (release conditional on recorded CDO, CFO, and Data Owner approval, rights confirmation, Frictionless schema validation, and privacy sign-off).
 
 ---
 
@@ -47,10 +47,10 @@ Every row in the exported CSV conforms to `schema.json`:
 
 The published statistics are derived reproducibly from approved internal source tables (`orders`, `order_items`, `products`, and `payments` for upstream reconciliation only):
 
-1. **Eligible Orders:** Only valid, non-duplicate orders dated between `2025-01-01` and `2026-11-30` with `status = delivered` are counted. Orders marked `cancelled`, `pending`, or `shipped`, duplicate `order_id` entries, and out-of-period records (including dates in `2027` or missing dates) are excluded.
+1. **Eligible Orders:** Only valid, non-duplicate orders dated between `2025-01-01` and `2026-11-30` with `status = delivered` are counted. Orders with `canceled` or other non-delivered statuses, duplicate `order_id` entries, unresolved references, and out-of-period dates (including `2027` or missing/invalid dates) are excluded.
 2. **Line Items & Categories:** `order_items` are joined to eligible orders after checking referential integrity (`order_id`, `product_id`) and valid quantities/prices. Product categories from `products` are normalized (whitespace trimmed, consistent casing).
-3. **Payment Reconciliation:** `payments` (`status = captured`) is used upstream to verify currency units (`EUR`) and reconcile payment totals against order totals; payment methods, card digits, and individual payment rows are never exported.
-4. **Customer Deduplication:** `distinct_customer_count` counts unique deduplicated individuals per group rather than raw order count.
+3. **Cancellations, Refunds & Payment Reconciliation:** Cancellation (`canceled`) and refund statuses/records may appear across separate files or tables; `payments` is used only after verifying amounts, units (`EUR`), and alignment with order totals, following agreed rules for cancellations and refunds.
+4. **Customer Deduplication:** `distinct_customer_count` counts unique deduplicated individuals per group rather than raw order count or customer ID count.
 
 ---
 
@@ -59,7 +59,7 @@ The published statistics are derived reproducibly from approved internal source 
 - **No Personal Data or Row-Level Records:** Direct identifiers (`customer_id`, `order_id`, `payment_id`, `ticket_id`, names, emails, addresses), sensitive commercial fields (`sku`, `supplier`, payment `method`, `card_last4`), and prohibited tables (`customers`, `support_tickets`, `marketing_campaign_export`) are completely excluded.
 - **Minimum Group Size ($k \ge 10$):** Every published group represents **at least 10 distinct customers**. Any `(month, shipping_country, product_category)` cell with fewer than 10 distinct customers is suppressed prior to release.
 - **Inference Protection:** Published breakdowns are checked against differencing attacks so suppressed small cells cannot be reconstructed from totals or overlapping tables.
-- **Analytical Limitation for Re-users:** Because groups with `< 10` distinct customers are suppressed, summing the published rows will underestimate ShopFast's total revenue and order volume in low-volume countries, months, or niche categories.
+- **Residual Risk & Analytical Limitation:** A threshold of 10 distinct customers is a minimum control rather than an absolute guarantee of anonymity; the table is reviewed overall and reassessed before refreshes. Because small groups are suppressed, summing published rows may underestimate total activity in low-volume countries, months, or categories.
 
 ---
 
