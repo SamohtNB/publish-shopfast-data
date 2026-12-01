@@ -1,0 +1,28 @@
+members:
+  - name: "Thomas Masselles"
+    role: "data_owner"
+    responsibilities:
+      - "Define the publication scope"
+      - "Approve the final publication"
+    can_approve_publication: true
+
+  - name: "Stephane Ho"
+    role: "data_steward"
+    responsibilities:
+      - "Define the schema and metadata"
+      - "Document the reuse terms"
+    can_approve_publication: false
+
+  - name: "Justine Roecker"
+    role: "data_custodian"
+    responsibilities:
+      - "Prepare the reproducible export"
+      - "Maintain versions and execution logs"
+    can_approve_publication: false
+
+  - name: "Bradly Brun Abeng"
+    role: "quality_privacy_reviewer"
+    responsibilities:
+      - "Verify the k >= 10 threshold and suppression rules"
+      - "Produce the validation report"
+    can_approve_publication: false
