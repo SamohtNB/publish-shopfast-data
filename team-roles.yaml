@@ -18,10 +18,10 @@ members:
       - "Document the reuse terms"
     can_approve_publication: true
     approved_tables:
-      - "country_sales_report": no
-      - "monthly_sales_reporting": no
-      - "category_sales_per_country": no
-      - "category_sales_report": no
+      - "country_sales_report": yes
+      - "monthly_sales_reporting": yes
+      - "category_sales_per_country": yes
+      - "category_sales_report": yes
 
   - name: "Justine Roecker"
     role: "data_custodian"
