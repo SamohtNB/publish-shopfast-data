@@ -110,7 +110,7 @@ def check_columns(filename, expected):
 
 
 def main():
-    api_key = "datagouv_AsnJ6cSesrMnAOGRzi-tMxQstV4ElWrMzoisY-R43ekmuZgzSHUFjcPZsVn3_MZV"
+    api_key = "datagouv_F9Dx69zwPUzmeA3iEOJdZnHDHFapetWmCfj7sChZwChfa9k_FXR5-fM_zs6N4b9j"
 
     found = {p.name for p in CANDIDATES.glob("*.csv")}
     if found != set(REPORTS):
