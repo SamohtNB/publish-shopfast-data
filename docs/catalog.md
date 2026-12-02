@@ -1,30 +1,19 @@
-# ShopFast — Data Catalog
+# Data Catalog — ShopFast Sales Open Data
 
-This catalog describes the open-data publication for **ShopFast** in `publish-shopfast-data`.
+- **Status:** `Proposed`
+- **Coverage Window:** `2025-01-01` to `2026-11-30`
+- **Licence:** Licence Ouverte / Open Licence 2.0 (Etalab)
 
-## Published Dataset (Open Data)
+## Included Published Resources
 
-Only the aggregated monthly reporting dataset is scheduled for open publication, subject to final quality, privacy, and rights approval:
+| File Name | Grain / Dimensions | Measures | Notes |
+| :--- | :--- | :--- | :--- |
+| `monthly_sales_reporting.csv` | `month`, `shipping_country`, `product_category` | `order_count`, `distinct_customer_count`, `sales_amount_eur` | Monthly sales breakdown with distinct customer count (`>= 10` per group) |
+| `country_sales_report.csv` | `shipping_country` | `order_count`, `sales_amount_eur` | Country-level totals (e.g., `BE`, `DE`, `ES`, `FR`) |
+| `product_sales_per_country.csv` | `shipping_country`, `product_category` | `order_count`, `sales_amount_eur` | Country × normalized product category totals |
+| `product_sales_report.csv` | `product_category` | `order_count`, `sales_amount_eur` | Normalized product category totals across scope |
 
-| Dataset ID | Title | Grain & Dimensions | Measures & Privacy Control | Internal Source Lineage |
-| :--- | :--- | :--- | :--- | :--- |
-| `monthly_sales_reporting` | ShopFast Monthly Sales Statistics | Monthly (`YYYY-MM`), `shipping_country`, normalized `product_category` | `order_count`, deduplicated `distinct_customer_count` (`>= 10`), `sales_amount_eur`; groups below 10 distinct customers suppressed | Derived from `orders`, `order_items`, `products` (and `payments` after reconciliation) |
+## Excluded & Non-Published Sources
 
-No row-level `orders`, `order_items`, `products`, or `payments` records are published. The `customers`, `support_tickets`, and `marketing_campaign_export` tables are strictly excluded.
-
-## Internal Source Inventory (Not Published)
-
-| Source Table | Role in Pipeline | Inclusion & Cleaning Scope |
-| :--- | :--- | :--- |
-| `orders.csv` | Primary order source | Filtered to `2025-01-01` through `2026-11-30` (excluding 2027/invalid dates), deduplicated `order_id`, eligible orders (`status = delivered`; `canceled` and other non-delivered statuses excluded per agreed rules) |
-| `order_items.csv` | Order line items & quantities | Joined to eligible `orders`; checked for referential integrity (`order_id`, `product_id`) and valid quantities/prices |
-| `products.csv` | Product category lookup | Used to map products to normalized `product_category` (trimmed/standardized casing); `sku` and `supplier` details excluded unless rights are confirmed |
-| `payments.csv` | Reconciliation input only | Used only after verifying payment amounts, units, and relationship to order totals (including refund/status handling across files); `method` and `card_last4` excluded |
-
-## Governance & Distribution Metadata
-
-- **Data Owner:** Thomas Masselles
-- **Data Steward:** Truong Ho
-- **Temporal Coverage:** `2025-01-01` to `2026-11-30` (monthly reporting).
-- **Proposed Licence:** Licence Ouverte / Open Licence 2.0 (Etalab) — `https://www.etalab.gouv.fr/licence-ouverte-open-licence/`
-- **Publication Status:** `Proposed` (conditional on recorded CDO/CFO/Owner approval, rights confirmation, Frictionless validation, and privacy sign-off).
+- **Excluded Tables (Never Published):** `customers`, `support_tickets`, `marketing_campaign_export`.
+- **Internal Source Tables (Not Published as Raw/Masked Tables):** `orders` (filtered on `status = delivered`), `order_items`, `products`, and reconciled `payments`.
