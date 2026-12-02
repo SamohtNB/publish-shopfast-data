@@ -1,0 +1,13 @@
+part,criterion,weight_pct,excellent,good,basic,insufficient,score_0_to_4,comment
+group (40%),Working solution & live demo,15,"Runs live, handles the failure case","Runs, minor issues","Partly works, screenshots",Does not run,,
+group (40%),"Governance quality (owners, rules, RACI, docs)",12,Consistent and justified,Complete but generic,Some artefacts missing,No real governance artefact,,
+group (40%),"Presentation (story, timing, business words)",8,"Clear, on time","Clear, small overrun",Hard to follow,"Over time, unclear",,
+group (40%),"Reproducibility (README, fresh clone <= 15 min)",5,Runs from a fresh clone,Runs with small fixes,README incomplete,Cannot be run,,
+individual (30%),Own role deliverable,15,"Complete, correct, clearly theirs",Complete with small gaps,Partial,Missing or not theirs,,
+individual (30%),Q&A answer,7,"Precise, links to course concepts",Correct,Vague,Cannot answer,,
+individual (30%),Git contributions,5,Regular meaningful commits/PRs,Some meaningful commits,"Few, late commits",No visible work,,
+individual (30%),Peer evaluation,3,Average >= 4/5,3-4,2-3,< 2,,
+CTP (30%),CTP 2 submission: quality scorecard + GX suite (orders + payments),7.5,"All rules correct, cents batch fails, history passes","Most rules, small errors",Partial suite,Not submitted,,
+CTP (30%),CTP 3 submission: dbt YAML (check_governance PASSED) + glossary + dictionary,7.5,"PASSED, clear definitions with owner/date","PASSED, generic definitions","Check fails, partial docs",Not submitted,,
+CTP (30%),"CTP 4 submission: classification, RBAC SQL (test_access ALL PASS), erasure runbook + SQL",7.5,"All tests pass, both accounts erased with log",Most tests pass,Partial,Not submitted,,
+CTP (30%),CTP 5 submission: payments contract + breaking-change reply + policy + KPI scorecard,7.5,"Contract catches batch 2, sound migration plan","Contract works, thin docs",Partial,Not submitted,,
