@@ -1,0 +1,6 @@
+
+output/
+.venv/
+reports/quality_privacy_report.json
+database/monthly_sales_reporting.csv
+database/monthly_sales_reporting_candidate.csv
