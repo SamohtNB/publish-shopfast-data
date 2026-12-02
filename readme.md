@@ -15,6 +15,24 @@ The open-data package covers four aggregated CSV deliverables in `output\candida
 3. `category_sales_per_country.csv` — Aggregated by `shipping_country` and normalized `product_category` (`order_count`, `sales_amount_eur`).
 4. `category_sales_report.csv` — Aggregated by normalized `product_category` (`order_count`, `sales_amount_eur`).
 
+## Preparation, Validation, and Publication
+
+Run commands from the repository root.
+
+1. Prepare the aggregate candidates:
+   ```powershell
+   python scripts\prepare_publication.py
+   ```
+   The four CSVs are written to `output\candidates\`. Private validation files are written to `output\validation\`.
+
+2. Review the candidate CSVs and complete the required quality, privacy, rights, metadata, and owner approvals. Do not publish until all responsible reviewers have approved the release.
+
+3. After all approvals are complete, publish the four CSVs:
+   ```powershell
+   python scripts\publication.py
+   ```
+   Publication itself does not perform quality checks or verify approvals.
+
 ## Team Roles
 
 - **Data Owner:** Thomas Masselles (defines publication scope; approves final publication)
@@ -24,10 +42,11 @@ The open-data package covers four aggregated CSV deliverables in `output\candida
 
 ## Frictionless Validation
 
-CSV candidate files are located in `output\candidates` and Table Schemas are stored in `schema` (e.g., `schema\schema.json` for monthly sales reporting):
+CSV candidate files are located in `output\candidates` and Table Schemas are stored in `schema`:
 
 ```powershell
-frictionless validate output\candidates\monthly_sales_reporting.csv --schema schema\schema.json
+frictionless validate output\candidates\monthly_sales_reporting.csv --schema schema\schema_monthly_sales_reporting.json
 frictionless validate output\candidates\country_sales_report.csv --schema schema\schema_country_sales_report.json
 frictionless validate output\candidates\category_sales_per_country.csv --schema schema\schema_category_sales_per_country.json
 frictionless validate output\candidates\category_sales_report.csv --schema schema\schema_category_sales_report.json
+```
