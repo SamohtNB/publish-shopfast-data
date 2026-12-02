@@ -5,13 +5,23 @@ members:
       - "Define the publication scope"
       - "Approve the final publication"
     can_approve_publication: true
+    approved_tables:
+      - "country_sales_report": yes
+      - "monthly_sales_reporting": yes
+      - "product_sales_per_country": yes
+      - "product_sales_report": yes
 
   - name: "Stephane Ho"
     role: "data_steward"
     responsibilities:
       - "Define the schema and metadata"
       - "Document the reuse terms"
-    can_approve_publication: false
+    can_approve_publication: true
+    approved_tables:
+      - "country_sales_report": no
+      - "monthly_sales_reporting": no
+      - "product_sales_per_country": no
+      - "product_sales_report": no
 
   - name: "Justine Roecker"
     role: "data_custodian"
@@ -19,10 +29,15 @@ members:
       - "Prepare the reproducible export"
       - "Maintain versions and execution logs"
     can_approve_publication: false
+    approved_tables:
+      - "country_sales_report": no
+      - "monthly_sales_reporting": no
+      - "product_sales_per_country": no
+      - "product_sales_report": no
 
   - name: "Bradly Brun Abeng"
     role: "quality_privacy_reviewer"
     responsibilities:
       - "Verify the k >= 10 threshold and suppression rules"
       - "Produce the validation report"
-    can_approve_publication: false
+    can_approve_publication: true
