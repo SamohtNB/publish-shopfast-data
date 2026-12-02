@@ -99,8 +99,8 @@ for r in source_orders:
 reports = {
     "monthly_sales_reporting": (("month", "country", "category"), ["month", "shipping_country", "product_category"]),
     "country_sales_report": (("country",), ["shipping_country"]),
-    "product_sales_report": (("category",), ["product_category"]),
-    "product_sales_per_country": (("country", "category"), ["shipping_country", "product_category"]),
+    "category_sales_report": (("category",), ["product_category"]),
+    "category_sales_per_country": (("country", "category"), ["shipping_country", "product_category"]),
 }
 groups = {
     name: defaultdict(lambda: {"orders": set(), "people": set(), "sales": Decimal("0")})
