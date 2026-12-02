@@ -1,14 +1,13 @@
 {
   "$schema": "https://frictionlessdata.io/schemas/table-schema.json",
-  "name": "shopfast-monthly-sales-statistics",
-  "title": "ShopFast Monthly Sales Statistics",
-  "description": "Aggregated monthly sales statistics for ShopFast from 2025-01-01 to 2026-11-30. Published groups contain at least 10 distinct customers and exclude row-level records, personal data, and prohibited tables.",
+  "title": "ShopFast Monthly Sales Reporting Schema",
+  "description": "Frictionless Table Schema for monthly_sales_reporting.csv (2025-01-01 to 2026-11-30). For country_sales_report.csv, product_sales_per_country.csv, and product_sales_report.csv, adapt required/present fields accordingly.",
   "fields": [
     {
       "name": "month",
       "type": "string",
-      "format": "fmt:^\\d{4}-\\d{2}$",
-      "description": "Reporting month in YYYY-MM format within the 2025-01 to 2026-11 window.",
+      "format": "fmt:^\\d{4}-(0[1-9]|1[0-2])$",
+      "description": "Reporting month in YYYY-MM format within 2025-01 to 2026-11.",
       "constraints": {
         "required": true
       }
@@ -16,32 +15,34 @@
     {
       "name": "shipping_country",
       "type": "string",
-      "description": "Normalized shipping country of eligible orders in the group.",
+      "description": "ISO 3166-1 alpha-2 shipping country code (e.g., BE, DE, ES, FR).",
       "constraints": {
-        "required": true
+        "required": true,
+        "pattern": "^[A-Z]{2}$"
       }
     },
     {
       "name": "product_category",
       "type": "string",
-      "description": "Normalized product category of sold items in the group.",
+      "description": "Normalized product category (e.g., Beauty, Books, Electronics, Fashion, Home, Sports).",
       "constraints": {
-        "required": true
+        "required": true,
+        "minLength": 1
       }
     },
     {
       "name": "order_count",
       "type": "integer",
-      "description": "Number of eligible orders contributing to the group.",
+      "description": "Number of orders in the aggregated group.",
       "constraints": {
         "required": true,
-        "minimum": 1
+        "minimum": 0
       }
     },
     {
       "name": "distinct_customer_count",
       "type": "integer",
-      "description": "Deduplicated count of distinct customers in the group; minimum 10 required for publication.",
+      "description": "Deduplicated distinct customer count in the group; minimum k >= 10 required for publication.",
       "constraints": {
         "required": true,
         "minimum": 10
@@ -50,9 +51,10 @@
     {
       "name": "sales_amount_eur",
       "type": "number",
-      "description": "Aggregated sales amount in EUR for the group according to documented business rules.",
+      "description": "Aggregated sales amount in EUR.",
       "constraints": {
-        "required": true
+        "required": true,
+        "minimum": 0
       }
     }
   ]
