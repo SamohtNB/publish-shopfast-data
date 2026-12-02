@@ -76,11 +76,11 @@ def get_or_create_dataset(headers):
     return dataset_id
 
 
-def resolve_resource_ids(dataset_id):
+def list_csv_resources(dataset_id):
     response = requests.get(f"{API}/datasets/{dataset_id}/", timeout=30)
     response.raise_for_status()
     resources = response.json().get("resources", [])
-    resource_ids = {}
+    csv_resources = []
 
     for resource in resources:
         resource_id = resource.get("id")
@@ -88,15 +88,16 @@ def resolve_resource_ids(dataset_id):
             continue
         url_filename = Path(urlparse(resource.get("url") or "").path).name
         title = (resource.get("title") or "").strip()
-        for name in (url_filename, title):
-            filename = name.casefold()
-            if filename not in REPORTS:
-                continue
-            if filename in resource_ids and resource_ids[filename] != resource_id:
-                raise SystemExit(f"multiple data.gouv.fr resources match {name}")
-            resource_ids[filename] = resource_id
+        names = (url_filename, title)
+        is_csv = (
+            any(Path(name).suffix.casefold() == ".csv" for name in names if name)
+            or (resource.get("format") or "").casefold() == "csv"
+            or (resource.get("mime") or "").split(";")[0].strip().casefold() == "text/csv"
+        )
+        if is_csv:
+            csv_resources.append((resource_id, title or url_filename))
 
-    return resource_ids
+    return csv_resources
 
 
 def check_columns(filename, expected):
@@ -121,32 +122,35 @@ def main():
 
     headers = {"X-API-KEY": api_key}
     dataset_id = get_or_create_dataset(headers)
-    resource_ids = resolve_resource_ids(dataset_id)
+    csv_resources = list_csv_resources(dataset_id)
+
+    for resource_id, filename in csv_resources:
+        response = requests.delete(
+            f"{API}/datasets/{dataset_id}/resources/{resource_id}/",
+            headers=headers,
+            timeout=30,
+        )
+        if not response.ok:
+            raise SystemExit(
+                f"data.gouv.fr rejected deletion of {filename} "
+                f"({response.status_code}): {response.text}"
+            )
+        print(f"deleted old CSV resource {filename} (ID {resource_id})")
+
     for filename in REPORTS:
         path = CANDIDATES / filename
-        resource_id = resource_ids.get(filename)
-        created = resource_id is None
         with path.open("rb") as fh:
-            if created:
-                r = requests.post(
-                    f"{API}/datasets/{dataset_id}/upload/",
-                    headers=headers,
-                    files={"file": (path.name, fh, "text/csv")},
-                    timeout=120,
-                )
-            else:
-                r = requests.post(
-                    f"{API}/datasets/{dataset_id}/resources/{resource_id}/upload/",
-                    headers=headers,
-                    files={"file": (path.name, fh, "text/csv")},
-                    timeout=120,
-                )
+            r = requests.post(
+                f"{API}/datasets/{dataset_id}/upload/",
+                headers=headers,
+                files={"file": (path.name, fh, "text/csv")},
+                timeout=120,
+            )
         if not r.ok:
             raise SystemExit(
                 f"data.gouv.fr rejected {path.name} ({r.status_code}): {r.text}"
             )
-        action = "created and uploaded" if created else "uploaded"
-        print(f"{action} {path.name} ({r.status_code})")
+        print(f"created and uploaded {path.name} ({r.status_code})")
 
 
 if __name__ == "__main__":
