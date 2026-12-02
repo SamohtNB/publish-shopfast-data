@@ -2,7 +2,7 @@
 
 ## Scope and Common Rules
 
-This document describes the fields and processing rules for the **four confirmed aggregated reports**: `monthly_sales_reporting`, `country_sales_report`, `product_sales_report`, and `product_sales_per_country`.
+This document describes the fields and processing rules for the **four confirmed aggregated reports**: `monthly_sales_reporting`, `country_sales_report`, `category_sales_report`, and `category_sales_per_country`.
 
 `monthly_sales_reporting` is already documented in the repository's data dictionary. The other three reports are proposed structures. Reports other than the monthly report cover the publication period specified in the metadata (currently `2025-01` to `2026-11`); they contain no order-level details.
 
@@ -34,7 +34,7 @@ Proposed grain: country, aggregated over the full publication period.
 | `distinct_customer_count` | Calculate for validation; do not publish by default | Use the deduplicated count to check k ≥ 10; keep the result in the internal validation report. |
 | `sales_amount_eur` | Retain as an aggregated measure | Total eligible sales for the country over the period; no transaction-level amounts. |
 
-## `product_sales_report`
+## `category_sales_report`
 
 Proposed grain: product category, aggregated over the full period. Do not publish results for individual products.
 
@@ -45,7 +45,7 @@ Proposed grain: product category, aggregated over the full period. Do not publis
 | `distinct_customer_count` | Calculate for validation; do not publish by default | Check k ≥ 10 after deduplication; keep the count in the internal validation report. |
 | `sales_amount_eur` | Retain as an aggregated measure | Total eligible sales for the category over the period; no exact price per item or product. |
 
-## `product_sales_per_country`
+## `category_sales_per_country`
 
 Proposed grain: country × product category, aggregated over the full period.
 

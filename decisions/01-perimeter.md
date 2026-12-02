@@ -2,36 +2,41 @@
 
 - **Decision owner:** Thomas Masselles, data owner
 - **Draft date:** 2026-12-01
-- **Status:** Proposed; publication is conditional on the checks and approvals below
+- **Status:** Proposed; current release gate is **NO-GO** pending the checks and approvals below
 
 ## Decision
 
-We propose publishing aggregated ShopFast sales statistics on data.gouv.fr for the period **2025-01-01 through 2026-11-30**. No customer-, order-, payment-, or ticket-level records will be published.
+We propose publishing four aggregated CSV reports on data.gouv.fr for **2025-01-01 through 2026-11-30**:
 
-## Purpose and intended reuse
+| Candidate file | Grain | Public fields |
+|---|---|---|
+| `monthly_sales_reporting.csv` | Month × shipping country × normalized product category | `month`, `shipping_country`, `product_category`, `order_count`, `sales_amount_eur` |
+| `country_sales_report.csv` | Shipping country over the full period | `shipping_country`, `order_count`, `sales_amount_eur` |
+| `category_sales_report.csv` | Normalized product category over the full period | `product_category`, `order_count`, `sales_amount_eur` |
+| `category_sales_per_country.csv` | Shipping country × normalized product category over the full period | `shipping_country`, `product_category`, `order_count`, `sales_amount_eur` |
 
-The purpose is to provide transparent, reusable information about ShopFast sales activity and trends. Potential reusers include researchers, journalists, public bodies, and analysts. The published data should be useful for analysis without exposing information about individual customers or transactions.
+These are candidate deliverables in `output/candidates`, not approved or published resources. Do not publish any row-level source data. The private distinct-person counts used for the minimum-group check are not public report fields.
 
-## Source data and scope
+## Sources, scope, and metric rules
 
-Candidate source tables are `orders`, `order_items`, and `products`. The data steward must select and document the authoritative source and calculation for each metric before export. `payments` may be used for reconciliation only after its amounts and relationship to order totals have been verified.
+The candidate preparation uses `orders`, `order_items`, and `products`; `customers` is accessed internally only to derive distinct-person counts for privacy validation. `customers`, `support_tickets`, and `marketing_campaign_export` are excluded from publication. `payments` is not currently used by the preparation script and must not be treated as reconciled evidence until its units, refund handling, and relationship to order and line-item amounts are verified.
 
-The proposed reporting period is monthly. Candidate dimensions are month, shipping country, and normalized product category, subject to data-quality review and the minimum-group rule below. Candidate measures are order count, distinct-customer count, and sales amount in EUR. The definitions of an eligible order, cancellations, refunds, and sales amount must be agreed and documented before publication.
+The candidate pipeline includes orders marked delivered (after trimming and case normalization), with a unique non-empty order ID, a known customer reference, a valid date in the reporting period, and a positive, parseable order total. It aggregates only associated lines with a positive quantity, a non-negative parseable EUR unit price, and a product mapped to a normalized category. `order_count` is the number of distinct eligible orders represented in each group. The candidate `sales_amount_eur` is calculated as the sum of quantity × unit price for those lines. This is the current pipeline calculation, not yet a validated net-sales or payment-reconciled measure; refunds, canceled orders, incomplete lines, and the relationship to order totals must be resolved and documented before release.
 
-Only complete, valid records in the reporting period may contribute. Records with missing or invalid dates, dates outside the period, duplicate order identifiers, unresolved customer/product references, or invalid amounts must be investigated and handled according to documented rules. In particular, dates in 2027 must not be included in this reporting period.
+The period is represented as `YYYY-MM` in the monthly report; no exact dates are published. Country values are standardized shipping-country codes and categories are normalized. The internal candidate/validation files may use `category` as an alias; any public export must use the agreed `product_category` field.
 
 ## Privacy and exclusions
 
-Do not publish direct identifiers or row-level data, including names, email addresses, phone numbers, addresses, customer/order/payment/ticket identifiers, card details, or free-text fields. Exclude the `customers`, `support_tickets`, and `marketing_campaign_export` tables from the publication export. Do not publish detailed product or geographic breakdowns unless they pass the group-size and inference-risk checks in [03-risks.md](./03-risks.md).
+Every cell in every report must represent at least **10 deduplicated distinct people**, assessed at that report's full grain. Counts must be calculated privately and verified across the complete population, including suppressed cells. The current person-matching method and its fallback behavior must be reviewed to ensure that it neither merges different people nor counts the same person multiple times. Suppress groups below the threshold, and test all four reports together for recovery by subtraction or overlapping totals. Grouping rare values as “Other” does not remove the need to repeat these checks.
 
-Every published group must represent at least **10 distinct customers**. The steward must use a deduplicated person count, not merely a count of customer IDs or orders. Suppress groups below the threshold and assess whether totals or other published cells could reveal their values.
+Do not publish direct or indirect row-level identifiers, names, email addresses, phone numbers, addresses, exact dates, customer/order/payment/ticket identifiers, card details, product IDs, SKUs, product names, supplier fields, or free text. Do not publish `distinct_customer_count` by default; it is a private validation measure, not necessary public metadata. No detailed breakdown is approved unless it passes the controls in [03-risks.md](./03-risks.md).
 
-## Rationale and conditions
+## Rationale and release conditions
 
-Aggregated monthly statistics can support analysis of sales trends while reducing exposure compared with transaction-level data. This is a proposed scope, not a finding that the data is already anonymous or ready to publish. The release depends on validated metric definitions, successful quality and privacy checks, confirmation of publication rights, and recorded approval.
+These four aggregates are intended to support analysis of sales trends without exposing individual transactions. Their presence as candidate CSVs does not show that they are safe or ready to publish. The quality/privacy report currently records **NO-GO**: `output/published` is missing and the complete private `output/validation/cell_counts.csv` needed for k and differencing review is unavailable. The candidates must not be presented as published or approved data.
 
-The data owner reports that the CDO, CFO, and data owner approved the proposal. Their approval evidence, date, and scope are not recorded here; attach or reference them before release. The status remains proposed until the release conditions are met. GDPR does not itself require this publication. The legal basis and applicable publication authority must be confirmed by the responsible organization.
+Release requires validated sales and eligibility rules, a reproducible export with the four agreed schemas, complete quality and privacy validation with no unresolved findings, confirmed publication rights, and recorded owner and required approver sign-off. The data owner reports that the CDO, CFO, and data owner approved the proposal, but the evidence, date, and scope are not recorded here; attach or reference it before release. GDPR does not itself require this publication; the responsible organization must confirm the applicable publication authority and legal basis.
 
 ## Review
 
-Reassess the perimeter if the reporting period, source tables, metrics, breakdowns, or intended uses change. The data owner approves the publication decision; the steward and custodian provide the schema, validation evidence, and reproducible export.
+Reassess this perimeter if the period, sources, metric rules, report grains, or intended uses change. The data owner approves publication; the steward and custodian provide the schema, source-rule documentation, and reproducible export; the quality and privacy reviewer records the validation evidence.
