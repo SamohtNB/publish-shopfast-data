@@ -8,8 +8,8 @@ members:
     approved_tables:
       - "country_sales_report": yes
       - "monthly_sales_reporting": yes
-      - "product_sales_per_country": yes
-      - "product_sales_report": yes
+      - "category_sales_per_country": yes
+      - "category_sales_report": yes
 
   - name: "Stephane Ho"
     role: "data_steward"
@@ -20,8 +20,8 @@ members:
     approved_tables:
       - "country_sales_report": no
       - "monthly_sales_reporting": no
-      - "product_sales_per_country": no
-      - "product_sales_report": no
+      - "category_sales_per_country": no
+      - "category_sales_report": no
 
   - name: "Justine Roecker"
     role: "data_custodian"
@@ -40,5 +40,5 @@ members:
     approved_tables:
       - "country_sales_report": yes
       - "monthly_sales_reporting": yes
-      - "product_sales_per_country": yes
-      - "product_sales_report": yes
+      - "category_sales_per_country": yes
+      - "category_sales_report": yes
