@@ -1,0 +1,45 @@
+{
+  "$schema": "https://frictionlessdata.io/schemas/table-schema.json",
+  "title": "ShopFast Category Sales Per Country Schema",
+  "description": "Frictionless Table Schema for category_sales_per_country.csv (2025-01-01 to 2026-11-30).",
+  "fields": [
+    {
+      "name": "shipping_country",
+      "type": "string",
+      "format": "default",
+      "description": "ISO 3166-1 alpha-2 shipping country code (e.g., BE, DE, ES, FR).",
+      "constraints": {
+        "required": true,
+        "pattern": "^[A-Z]{2}$"
+      }
+    },
+    {
+      "name": "product_category",
+      "type": "string",
+      "format": "default",
+      "description": "Normalized product category (e.g., Beauty, Books, Electronics, Fashion, Home, Sports).",
+      "constraints": {
+        "required": true,
+        "minLength": 1
+      }
+    },
+    {
+      "name": "order_count",
+      "type": "integer",
+      "description": "Number of orders for the shipping country and product category.",
+      "constraints": {
+        "required": true,
+        "minimum": 0
+      }
+    },
+    {
+      "name": "sales_amount_eur",
+      "type": "number",
+      "description": "Aggregated sales amount in EUR for the shipping country and product category.",
+      "constraints": {
+        "required": true,
+        "minimum": 0
+      }
+    }
+  ]
+}

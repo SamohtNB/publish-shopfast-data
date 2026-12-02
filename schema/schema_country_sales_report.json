@@ -1,0 +1,35 @@
+{
+  "$schema": "https://frictionlessdata.io/schemas/table-schema.json",
+  "title": "ShopFast Country Sales Report Schema",
+  "description": "Frictionless Table Schema for country_sales_report.csv (2025-01-01 to 2026-11-30).",
+  "fields": [
+    {
+      "name": "shipping_country",
+      "type": "string",
+      "format": "default",
+      "description": "ISO 3166-1 alpha-2 shipping country code (e.g., BE, DE, ES, FR).",
+      "constraints": {
+        "required": true,
+        "pattern": "^[A-Z]{2}$"
+      }
+    },
+    {
+      "name": "order_count",
+      "type": "integer",
+      "description": "Number of orders in the shipping country.",
+      "constraints": {
+        "required": true,
+        "minimum": 0
+      }
+    },
+    {
+      "name": "sales_amount_eur",
+      "type": "number",
+      "description": "Aggregated sales amount in EUR for the shipping country.",
+      "constraints": {
+        "required": true,
+        "minimum": 0
+      }
+    }
+  ]
+}

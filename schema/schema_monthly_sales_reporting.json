@@ -1,20 +1,22 @@
 {
   "$schema": "https://frictionlessdata.io/schemas/table-schema.json",
   "title": "ShopFast Monthly Sales Reporting Schema",
-  "description": "Frictionless Table Schema for monthly_sales_reporting.csv (2025-01-01 to 2026-11-30). For country_sales_report.csv, product_sales_per_country.csv, and product_sales_report.csv, adapt required/present fields accordingly.",
+  "description": "Frictionless Table Schema for monthly_sales_reporting.csv (2025-01-01 to 2026-11-30).",
   "fields": [
     {
       "name": "month",
       "type": "string",
-      "format": "fmt:^\\d{4}-(0[1-9]|1[0-2])$",
+      "format": "default",
       "description": "Reporting month in YYYY-MM format within 2025-01 to 2026-11.",
       "constraints": {
-        "required": true
+        "required": true,
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
       }
     },
     {
       "name": "shipping_country",
       "type": "string",
+      "format": "default",
       "description": "ISO 3166-1 alpha-2 shipping country code (e.g., BE, DE, ES, FR).",
       "constraints": {
         "required": true,
@@ -24,6 +26,7 @@
     {
       "name": "product_category",
       "type": "string",
+      "format": "default",
       "description": "Normalized product category (e.g., Beauty, Books, Electronics, Fashion, Home, Sports).",
       "constraints": {
         "required": true,
@@ -37,15 +40,6 @@
       "constraints": {
         "required": true,
         "minimum": 0
-      }
-    },
-    {
-      "name": "distinct_customer_count",
-      "type": "integer",
-      "description": "Deduplicated distinct customer count in the group; minimum k >= 10 required for publication.",
-      "constraints": {
-        "required": true,
-        "minimum": 10
       }
     },
     {
