@@ -9,11 +9,11 @@
 
 No raw row-level tables or personal/sensitive fields are published. Raw tables (`orders`, `order_items`, `products`, `payments`) remain internal, and `customers`, `support_tickets`, and `marketing_campaign_export` are completely excluded.
 
-The open-data package covers four aggregated CSV deliverables:
-1. `monthly_sales_reporting.csv` — Aggregated by `month`, `shipping_country`, and normalized `product_category` (`order_count`, `distinct_customer_count`, `sales_amount_eur`).
+The open-data package covers four aggregated CSV deliverables in `output\candidates`:
+1. `monthly_sales_reporting.csv` — Aggregated by `month`, `shipping_country`, and normalized `product_category` (`order_count`, `sales_amount_eur`).
 2. `country_sales_report.csv` — Aggregated by `shipping_country` (`order_count`, `sales_amount_eur`).
-3. `product_sales_per_country.csv` — Aggregated by `shipping_country` and normalized `product_category` (`order_count`, `sales_amount_eur`).
-4. `product_sales_report.csv` — Aggregated by normalized `product_category` (`order_count`, `sales_amount_eur`).
+3. `category_sales_per_country.csv` — Aggregated by `shipping_country` and normalized `product_category` (`order_count`, `sales_amount_eur`).
+4. `category_sales_report.csv` — Aggregated by normalized `product_category` (`order_count`, `sales_amount_eur`).
 
 ## Team Roles
 
@@ -22,8 +22,12 @@ The open-data package covers four aggregated CSV deliverables:
 - **Data Custodian:** Justine Roecker (prepares reproducible export; maintains versions and execution logs)
 - **Quality & Privacy Reviewer:** Bradly Brun Abeng (verifies `k >= 10` and suppression rules; produces validation report)
 
-## Validation & Reuse
+## Frictionless Validation
 
-- Validate CSV files against Table Schema with Frictionless:
-  ```bash
-  frictionless validate monthly_sales_reporting.csv --schema schema.json
+CSV candidate files are located in `output\candidates` and Table Schemas are stored in `schema` (e.g., `schema\schema.json` for monthly sales reporting):
+
+```powershell
+frictionless validate output\candidates\monthly_sales_reporting.csv --schema schema\schema.json
+frictionless validate output\candidates\country_sales_report.csv --schema schema\schema_country_sales_report.json
+frictionless validate output\candidates\category_sales_per_country.csv --schema schema\schema_category_sales_per_country.json
+frictionless validate output\candidates\category_sales_report.csv --schema schema\schema_category_sales_report.json

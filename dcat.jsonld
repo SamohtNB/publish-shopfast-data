@@ -6,7 +6,7 @@
   },
   "@type": "dcat:Dataset",
   "dct:title": "ShopFast Aggregated Sales Statistics (2025-01-01 to 2026-11-30)",
-  "dct:description": "Aggregated ShopFast sales statistics for data.gouv.fr under Licence Ouverte / Open Licence 2.0 (Etalab), covering monthly, country, product category, and country-by-category sales aggregates with k >= 10 distinct customer privacy controls.",
+  "dct:description": "Aggregated ShopFast sales statistics for data.gouv.fr under Licence Ouverte / Open Licence 2.0 (Etalab), covering monthly, country, category, and country-by-category sales aggregates with k >= 10 distinct customer privacy controls.",
   "adms:status": {
     "@id": "http://purl.org/adms/status/Proposed"
   },
@@ -41,12 +41,12 @@
     },
     {
       "@type": "dcat:Distribution",
-      "dct:title": "product_sales_per_country.csv",
+      "dct:title": "category_sales_per_country.csv",
       "dcat:mediaType": "text/csv"
     },
     {
       "@type": "dcat:Distribution",
-      "dct:title": "product_sales_report.csv",
+      "dct:title": "category_sales_report.csv",
       "dcat:mediaType": "text/csv"
     }
   ]
