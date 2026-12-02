@@ -38,7 +38,7 @@ members:
       - "Produce the validation report"
     can_approve_publication: true
     approved_tables:
-      - "country_sales_report": no
-      - "monthly_sales_reporting": no
-      - "product_sales_per_country": no
-      - "product_sales_report": no
+      - "country_sales_report": yes
+      - "monthly_sales_reporting": yes
+      - "product_sales_per_country": yes
+      - "product_sales_report": yes
