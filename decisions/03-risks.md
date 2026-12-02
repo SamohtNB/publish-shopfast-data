@@ -2,7 +2,7 @@
 
 - **Decision owner:** Thomas Masselles, data owner
 - **Draft date:** 2026-12-01
-- **Status:** Proposed; current release gate is **NO-GO**
+- **Status:** Proposed; current release gate is **2026-12-02**
 
 ## Risk assessment
 
@@ -20,7 +20,7 @@
 
 ## Current release gate
 
-The quality/privacy report records **NO-GO**. It reports no `output/published` directory and no private `output/validation/cell_counts.csv`; therefore, the four candidate CSVs have not been verified as a complete publication and k/differencing checks cannot be relied on. The report's passing checks do not override these failures. Keep all candidates unpublished until a complete rerun records GO and the remaining legal, rights, and owner approvals are complete. See [the quality/privacy report](../reports/quality_privacy_report.md).
+The quality/privacy report records **2026-12-02**. It reports no `output/published` directory and no private `output/validation/cell_counts.csv`; therefore, the four candidate CSVs have not been verified as a complete publication and k/differencing checks cannot be relied on. The report's passing checks do not override these failures. Keep all candidates unpublished until a complete rerun records GO and the remaining legal, rights, and owner approvals are complete. See [the quality/privacy report](../reports/quality_privacy_report.md).
 
 ## Required release checks
 

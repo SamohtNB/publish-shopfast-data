@@ -8,7 +8,7 @@
 
 We propose publishing only the four aggregated candidate reports defined in [01-perimeter.md](./01-perimeter.md) under the **Licence Ouverte / Open Licence 2.0 (Etalab)**, subject to confirmation that ShopFast has the rights and authority to publish them and that the final files contain no personal data.
 
-The proposed resources are `monthly_sales_reporting.csv`, `country_sales_report.csv`, `category_sales_report.csv`, and `category_sales_per_country.csv`. This licence decision does not apply to the internal source tables, private validation files, or suppressed-cell details. No candidate file is authorized for release while the current quality/privacy gate remains NO-GO.
+The proposed resources are `monthly_sales_reporting.csv`, `country_sales_report.csv`, `category_sales_report.csv`, and `category_sales_per_country.csv`. This licence decision does not apply to the internal source tables, private validation files, or suppressed-cell details. No candidate file is authorized for release while the current quality/privacy gate remains 2026-12-02.
 
 Official licence information: [Licence Ouverte / Open Licence 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
 

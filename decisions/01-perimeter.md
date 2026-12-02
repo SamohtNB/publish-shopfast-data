@@ -2,7 +2,7 @@
 
 - **Decision owner:** Thomas Masselles, data owner
 - **Draft date:** 2026-12-01
-- **Status:** Proposed; current release gate is **NO-GO** pending the checks and approvals below
+- **Status:** Proposed; current release gate is **2026-12-02** pending the checks and approvals below
 
 ## Decision
 
@@ -33,7 +33,7 @@ Do not publish direct or indirect row-level identifiers, names, email addresses,
 
 ## Rationale and release conditions
 
-These four aggregates are intended to support analysis of sales trends without exposing individual transactions. Their presence as candidate CSVs does not show that they are safe or ready to publish. The quality/privacy report currently records **NO-GO**: `output/published` is missing and the complete private `output/validation/cell_counts.csv` needed for k and differencing review is unavailable. The candidates must not be presented as published or approved data.
+These four aggregates are intended to support analysis of sales trends without exposing individual transactions. Their presence as candidate CSVs does not show that they are safe or ready to publish. The quality/privacy report currently records **2026-12-02**: `output/published` is missing and the complete private `output/validation/cell_counts.csv` needed for k and differencing review is unavailable. The candidates must not be presented as published or approved data.
 
 Release requires validated sales and eligibility rules, a reproducible export with the four agreed schemas, complete quality and privacy validation with no unresolved findings, confirmed publication rights, and recorded owner and required approver sign-off. The data owner reports that the CDO, CFO, and data owner approved the proposal, but the evidence, date, and scope are not recorded here; attach or reference it before release. GDPR does not itself require this publication; the responsible organization must confirm the applicable publication authority and legal basis.
 
