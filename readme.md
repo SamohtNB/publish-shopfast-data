@@ -15,30 +15,49 @@ The open-data package covers four aggregated CSV deliverables in `output\candida
 3. `category_sales_per_country.csv` — Aggregated by `shipping_country` and normalized `product_category` (`order_count`, `sales_amount_eur`).
 4. `category_sales_report.csv` — Aggregated by normalized `product_category` (`order_count`, `sales_amount_eur`).
 
+## Tests
+
+Run the unit test suite from the repository root (`C:\Users\steph\Documents\GitHub\publish-shopfast-data`):
+
+```powershell
+python -m unittest discover tests -v
+```
+
+Sample passing test output:
+
+```text
+PS C:\Users\steph\Documents\GitHub\publish-shopfast-data> python -m unittest discover tests -v
+test_clean_fixture_passes (test_quality_privacy.CheckerTests.test_clean_fixture_passes) ... ok
+test_exactly_one_suppressed_child_is_recoverable (test_quality_privacy.CheckerTests.test_exactly_one_suppressed_child_is_recoverable) ... ok
+test_extra_file_fails_closed (test_quality_privacy.CheckerTests.test_extra_file_fails_closed) ... ok
+test_forbidden_column_fails (test_quality_privacy.CheckerTests.test_forbidden_column_fails) ... ok
+test_invalid_month_negative_metric_duplicate_and_missing_private_count (test_quality_privacy.CheckerTests.test_invalid_month_negative_metric_duplicate_and_missing_private_count) ... ok
+test_k_below_ten_fails (test_quality_privacy.CheckerTests.test_k_below_ten_fails) ... ok
+test_two_complementarily_suppressed_children_do_not_trigger_exact_one_rule (test_quality_privacy.CheckerTests.test_two_complementarily_suppressed_children_do_not_trigger_exact_one_rule) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.214s
+
+OK
+```
+
 ## Preparation, Validation, and Publication
 
-Run commands from the repository root.
+Run commands from the repository root in the following order:
 
-1. Prepare the aggregate candidates:
+1. **Prepare the aggregate candidates** (you must run `prepare_publication.py` first):
    ```powershell
    python scripts\prepare_publication.py
    ```
    The four CSVs are written to `output\candidates\`. Private validation files are written to `output\validation\`.
 
-2. Review the candidate CSVs and complete the required quality, privacy, rights, metadata, and owner approvals. Do not publish until all responsible reviewers have approved the release.
+2. **Validate the schemas (Frictionless)** and review the candidate CSVs to complete the required quality, privacy, rights, metadata, and owner approvals. Do not publish until all responsible reviewers have approved the release.
 
-3. After all approvals are complete, publish the four CSVs:
+3. **Publish the release** (after all approvals are complete, run `publication.py` to publish the four CSVs):
    ```powershell
    python scripts\publication.py
    ```
-   Publication itself does not perform quality checks or verify approvals.
-
-## Team Roles
-
-- **Data Owner:** Thomas Masselles (defines publication scope; approves final publication)
-- **Data Steward:** Stephane Ho (defines schema and metadata; documents reuse terms)
-- **Data Custodian:** Justine Roecker (prepares reproducible export; maintains versions and execution logs)
-- **Quality & Privacy Reviewer:** Bradly Brun Abeng (verifies `k >= 10` and suppression rules; produces validation report)
+   > **Note:** `publication.py` itself does not perform quality checks or verify approvals.
 
 ## Frictionless Validation
 
@@ -50,3 +69,10 @@ frictionless validate output\candidates\country_sales_report.csv --schema schema
 frictionless validate output\candidates\category_sales_per_country.csv --schema schema\schema_category_sales_per_country.json
 frictionless validate output\candidates\category_sales_report.csv --schema schema\schema_category_sales_report.json
 ```
+
+## Team Roles
+
+- **Data Owner:** Thomas Masselles (defines publication scope; approves final publication)
+- **Data Steward:** Stephane Ho (defines schema and metadata; documents reuse terms)
+- **Data Custodian:** Justine Roecker (prepares reproducible export; maintains versions and execution logs)
+- **Quality & Privacy Reviewer:** Bradly Brun Abeng (verifies $k \ge 10$ and suppression rules; produces validation report)
