@@ -1,11 +1,11 @@
-# CONTRIBUTIONS — Group 6 · Topic Publish Open Data the Right Way
+# CONTRIBUTIONS — Group 6 · Topic 10:Publish Open Data the Right Way
 
 | Member | Role | Main deliverable (file/folder) | Other help | Commits (approx.) |
 |---|---|---|---|---|
-| Thomas Masselles | Owner & Lead | the `decision` folder | creation of the gitrepository and validation of the tables | 5 commits |
-| Stéphane Ho | Steward | the `database` folder and the [readme.md](../readme.md) | loaded the table and selected which fields to mask when we wanted to publish some table with not treatement, and then selected the fields for the aggregated table with the data owwner when we switched on publishing aggregated tables | 10 commits |
-| Justine Roecker | Custodian | [prepare_publication.py](../scripts/prepare_publication.py) and the `output` directory created by launching the script| also helped with the anomisation of the tables and looked for inconsistency | 10 commits |
-| Bradly Brun Abeng | Quality & Privacy | [quality_privacy.py](../scripts/quality_privacy.py) and [test_quality_privacy.py](../tests/test_quality_privacy.py)| creation of the tests and checked the data quality | 5 commits |
+| Thomas Masselles | Owner & Lead | the `decision` folder | creation of the gitrepository and validation of the tables | 15 commits |
+| Stéphane Ho | Steward | [test_quality_privacy.py](../tests/test_quality_privacy.py), the `database` folder and the [readme.md](../readme.md) | loaded the table and selected which fields to mask when we wanted to publish some table with not treatement, and then selected the fields for the aggregated table with the data owwner when we switched on publishing aggregated tables | 20 commits |
+| Justine Roecker | Custodian | [prepare_publication.py](../scripts/prepare_publication.py), [publication.py](../scripts/publication.py) and the `output` directory created by launching the first script| also helped with the anomisation of the tables and looked for inconsistency | 10 commits |
+| Bradly Brun Abeng | Quality & Privacy | [quality_privacy.py](../scripts/quality_privacy.py) | creation of the tests and checked the data quality | 5 commits |
 
 ## Week log
 | Date | Who | What was done | Next |
